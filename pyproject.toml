@@ -29,6 +29,7 @@ web = [
     "psutil>=7,<8",
     "opentelemetry-sdk>=1.45,<2",
     "opentelemetry-exporter-otlp-proto-http>=1.45,<2",
+    "httpx>=0.28,<1",
 ]
 ml = [
     "mlflow==3.17.0",
@@ -47,7 +48,6 @@ dev = [
     "pytest>=8.3,<10",
     "pytest-asyncio>=1.0,<2",
     "pytest-cov>=6,<8",
-    "httpx>=0.28,<1",
     "asgi-lifespan>=2.1,<3",
     "testcontainers[rabbitmq,postgres]==4.15.0",
     "types-psutil>=7,<8",

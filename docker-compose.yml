@@ -64,6 +64,32 @@ services:
     stop_grace_period: 15s
     logging: *logging
 
+  agent:
+    image: ${GENUI_IMAGE:-genui-quality-gate:local}
+    profiles: [agent]
+    command: [uvicorn, genui_quality_gate.agent:create_agent_app, --factory, --host, 0.0.0.0, --port, "8010", --no-access-log]
+    init: true
+    environment:
+      GENUI_AGENT_MODEL_URL: ${GENUI_AGENT_MODEL_URL:-http://host.docker.internal:11434}
+      GENUI_AGENT_MODEL: ${GENUI_AGENT_MODEL:-qwen3:4b}
+      GENUI_AGENT_QUEUE_NAME: ${GENUI_QUEUE_NAME:-genui.tasks}
+    ports:
+      - "127.0.0.1:${GENUI_AGENT_PORT:-8010}:8010"
+    volumes:
+      - agent_reports:/state
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8010/healthz', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [backend]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    logging: *logging
+
   worker:
     image: ${GENUI_IMAGE:-genui-quality-gate:local}
     command: [uvicorn, genui_quality_gate.worker:create_worker_app, --factory, --host, 0.0.0.0, --port, "8001", --no-access-log, --timeout-graceful-shutdown, "70"]
@@ -251,6 +277,7 @@ services:
 volumes:
   rabbitmq_data:
   source_state:
+  agent_reports:
   postgres_data:
   mlflow_backend:
   mlflow_artifacts:
